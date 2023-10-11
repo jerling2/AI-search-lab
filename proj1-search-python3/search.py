@@ -143,7 +143,6 @@ def breadthFirstSearch(problem):
              # Check for goal state
              if problem.isGoalState(successor[0]):
                 current_path.append(successor)
-                # use the directions class to return the appropriate format for directions
                 return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
@@ -158,7 +157,7 @@ def breadthFirstSearch(problem):
 
 def uniformCostSearch(problem):
     """Search the node of least total cost first."""
-    
+
     fringe = util.PriorityQueue()
 
     # Get first state
@@ -186,7 +185,6 @@ def uniformCostSearch(problem):
              # Check for goal state
             if problem.isGoalState(successor[0]):
                 current_path.append(successor)
-                # use the directions class to return the appropriate format for directions
                 return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
@@ -207,9 +205,66 @@ def nullHeuristic(state, problem=None):
 
 def aStarSearch(problem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
 
+    def addGreedyCost(state):
+        """
+        Hepler function to add the value of a greedy cost to a state.
+        Note: have to do this tuple to list to tuple conversion because tuples are immutable
+        """
+        tmp = list(state)
+        greedy_cost = heuristic(state[0], problem)
+        ucs_cost = tmp[2]
+        tmp[2]= [ucs_cost, greedy_cost]
+        state = tuple(tmp)
+        return state
+
+    
+    fringe = util.PriorityQueue()
+
+    # Get first state
+    start = problem.getStartState()
+    startSuccessors = problem.getSuccessors(start)
+
+    for state in startSuccessors:
+        # Add the greedy cost of the node to its action cost
+        print(state)
+        state = addGreedyCost(state)
+        print(state)
+        fringe.push([state], sum(state[2]))
+
+    while not fringe.isEmpty():
+
+        current_path = fringe.pop()
+        current_location = current_path[-1][0]
+        ucs_cost = current_path[-1][2][0]
+
+        # Check for goal state on dequeue/pop
+        if problem.isGoalState(current_location):
+            print(current_path)
+            return [state[1] for state in current_path]
+            
+        successors = problem.getSuccessors(current_location)
+
+        for successor in successors:
+            # Add the cost of the current path to the successor's cost
+            # Note: have to do this tuple to list to tuple conversion because tuples are immutable
+            tmp = list(successor)
+            tmp[2] += ucs_cost
+            successor = tuple(tmp)
+
+            # Add the greedy cost of to the successor's state
+            successor = addGreedyCost(successor)
+            
+            # Only add states if their location has not been visited in the path       
+            if successor[0] not in [state[0] for state in current_path]:
+                # Copy current path and push it to the fringe
+                new_path = current_path.copy()
+                new_path.append(successor)
+
+                # Priority value is Greedy g(n)+ UCS h(n) = f(n)
+                fringe.push(new_path, sum(successor[2]))
+
+    return []
 
 # Abbreviations
 bfs = breadthFirstSearch
