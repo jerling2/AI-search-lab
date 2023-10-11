@@ -11,7 +11,6 @@
 # Student side autograding was added by Brad Miller, Nick Hay, and
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
-
 """
 In search.py, you will implement generic search algorithms which are called by
 Pacman agents (in searchAgents.py).
@@ -54,7 +53,7 @@ class SearchProblem:
 
     def getCostOfActions(self, actions):
         """
-         actions: A list of actions to take
+        actions: A list of actions to take
 
         This method returns the total cost of a particular sequence of actions.
         The sequence must be composed of legal moves.
@@ -72,6 +71,7 @@ def tinyMazeSearch(problem):
     w = Directions.WEST
     return  [s, s, w, s, w, w, s, w]
 
+
 def depthFirstSearch(problem):
     """
     Search the deepest nodes in the search tree first.
@@ -87,7 +87,38 @@ def depthFirstSearch(problem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+
+    fringe = util.Stack()
+
+    # Get first state
+    start = problem.getStartState()
+    startSuccessors = problem.getSuccessors(start)
+
+    for state in startSuccessors:
+        fringe.push([state])
+
+    while not fringe.isEmpty():
+        current_path = fringe.pop()
+        current_location = current_path[-1][0]
+
+        successors = problem.getSuccessors(current_location)
+        # Remove states from a list of successors if their location has already been visited in the path
+        successors = [state for state in successors if state[0] not in [state[0] for state in current_path]]
+ 
+        for successor in successors:
+             # Check for goal state
+             if problem.isGoalState(successor[0]):
+                from game import Directions
+                current_path.append(successor)
+                # use the directions class to return the appropriate format for directions
+                return [getattr(Directions, state[1].upper()) for state in current_path]
+             
+             else:
+                 # Copy current path and push it to the fringe
+                 new_path = current_path.copy()
+                 new_path.append(successor)
+                 fringe.push(new_path)
+
 
 def breadthFirstSearch(problem):
     """Search the shallowest nodes in the search tree first."""
