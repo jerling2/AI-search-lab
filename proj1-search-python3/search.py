@@ -98,12 +98,12 @@ def depthFirstSearch(problem):
         fringe.push([state])
 
     while not fringe.isEmpty():
+        
         current_path = fringe.pop()
         current_location = current_path[-1][0]
 
         successors = problem.getSuccessors(current_location)
 
- 
         for successor in successors:
              # Check for goal state
              if problem.isGoalState(successor[0]):
@@ -118,6 +118,8 @@ def depthFirstSearch(problem):
                  new_path = current_path.copy()
                  new_path.append(successor)
                  fringe.push(new_path)
+    
+    return []
 
 
 def breadthFirstSearch(problem):
