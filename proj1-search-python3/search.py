@@ -86,7 +86,6 @@ def depthFirstSearch(problem):
     print("Is the start a goal?", problem.isGoalState(problem.getStartState()))
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
-    "*** YOUR CODE HERE ***"
 
     fringe = util.Stack()
 
@@ -123,8 +122,7 @@ def depthFirstSearch(problem):
 
 def breadthFirstSearch(problem):
     """Search the shallowest nodes in the search tree first."""
-    "*** YOUR CODE HERE ***"
-    
+
     fringe = util.Queue()
 
     # Get first state
@@ -159,8 +157,8 @@ def breadthFirstSearch(problem):
     
 
 def uniformCostSearch(problem):
-
     """Search the node of least total cost first."""
+    
     fringe = util.PriorityQueue()
 
     # Get first state
