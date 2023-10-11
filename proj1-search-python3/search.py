@@ -93,29 +93,30 @@ def depthFirstSearch(problem):
     start = problem.getStartState()
     startSuccessors = problem.getSuccessors(start)
 
+    # add successors to fringe
     for state in startSuccessors:
         fringe.push([state])
 
     while not fringe.isEmpty():
-
         current_path = fringe.pop()
         current_location = current_path[-1][0]
 
         successors = problem.getSuccessors(current_location)
 
         for successor in successors:
+             successor_location = successor[0]
              # Check for goal state
-             if problem.isGoalState(successor[0]):
+             if problem.isGoalState(successor_location):
                 current_path.append(successor)
-                # use the directions class to return the appropriate format for directions
+                # state[1] is the direction of the path. 
                 return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
-             elif successor[0] not in [state[0] for state in current_path]:
+             elif successor_location not in [state[0] for state in current_path]:
                  # Copy current path and push it to the fringe
-                 new_path = current_path.copy()
-                 new_path.append(successor)
-                 fringe.push(new_path)
+                 updated_path = current_path.copy()
+                 updated_path.append(successor)
+                 fringe.push(updated_path)
     
     return []
 
@@ -125,32 +126,34 @@ def breadthFirstSearch(problem):
 
     fringe = util.Queue()
 
-    # Get first state
+    # Get first state and add to visited queue
     start = problem.getStartState()
+    visited = set(start)
     startSuccessors = problem.getSuccessors(start)
 
     for state in startSuccessors:
         fringe.push([state])
+        visited.add(state[0])
 
     while not fringe.isEmpty():
 
         current_path = fringe.pop()
         current_location = current_path[-1][0]
 
+         # Check for goal state (autograder preferred on deque instead of enqueue)
+        if problem.isGoalState(current_location):
+            return [state[1] for state in current_path]
+             
         successors = problem.getSuccessors(current_location)
 
         for successor in successors:
-             # Check for goal state
-             if problem.isGoalState(successor[0]):
-                current_path.append(successor)
-                return [state[1] for state in current_path]
-             
-            # Only add states if their location has not been visited in the path       
-             elif successor[0] not in [state[0] for state in current_path]:
+             successor_location = successor[0]
+             if successor_location not in visited:
+                 visited.add(successor_location)
                  # Copy current path and push it to the fringe
-                 new_path = current_path.copy()
-                 new_path.append(successor)
-                 fringe.push(new_path)
+                 updated_path = current_path.copy()
+                 updated_path.append(successor)
+                 fringe.push(updated_path)
     
     return []
     
@@ -162,16 +165,22 @@ def uniformCostSearch(problem):
 
     # Get first state
     start = problem.getStartState()
+    visited = set(start)
     startSuccessors = problem.getSuccessors(start)
 
     for state in startSuccessors:
-        fringe.push([state], state[2])
+        fringe.update([state], state[2])
+        visited.add(state[0])
 
     while not fringe.isEmpty():
 
         current_path = fringe.pop()
         current_location = current_path[-1][0]
         current_cost = current_path[-1][2]
+
+        # Check for goal state on dequeue/pop
+        if problem.isGoalState(current_location):
+            return [state[1] for state in current_path]
 
         successors = problem.getSuccessors(current_location)
 
@@ -181,18 +190,21 @@ def uniformCostSearch(problem):
             tmp = list(successor)
             tmp[2] += current_cost
             successor = tuple(tmp)
-            
-             # Check for goal state
-            if problem.isGoalState(successor[0]):
-                current_path.append(successor)
-                return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
-            elif successor[0] not in [state[0] for state in current_path]:
+            if successor[0] not in visited:
+                 visited.add(successor[0])
                  # Copy current path and push it to the fringe
                  new_path = current_path.copy()
                  new_path.append(successor)
-                 fringe.push(new_path, successor[2])
+                 fringe.update(new_path, successor[2])
+            # do not add the goal state to the visited. We want multple paths to visit it!
+            elif problem.isGoalState(successor[0]):
+                new_path = current_path.copy()
+                new_path.append(successor)
+                fringe.update(new_path, successor[2])
+
+
 
     return []
 
@@ -223,14 +235,14 @@ def aStarSearch(problem, heuristic=nullHeuristic):
 
     # Get first state
     start = problem.getStartState()
+    visited = set(start)
     startSuccessors = problem.getSuccessors(start)
 
     for state in startSuccessors:
         # Add the greedy cost of the node to its action cost
-        print(state)
         state = addGreedyCost(state)
-        print(state)
-        fringe.push([state], sum(state[2]))
+        fringe.update([state], sum(state[2]))
+        visited.add(state[0])
 
     while not fringe.isEmpty():
 
@@ -240,7 +252,6 @@ def aStarSearch(problem, heuristic=nullHeuristic):
 
         # Check for goal state on dequeue/pop
         if problem.isGoalState(current_location):
-            print(current_path)
             return [state[1] for state in current_path]
             
         successors = problem.getSuccessors(current_location)
@@ -254,16 +265,20 @@ def aStarSearch(problem, heuristic=nullHeuristic):
 
             # Add the greedy cost of to the successor's state
             successor = addGreedyCost(successor)
-            
+
+
             # Only add states if their location has not been visited in the path       
-            if successor[0] not in [state[0] for state in current_path]:
-                # Copy current path and push it to the fringe
+            if successor[0] not in visited:
+                 visited.add(successor[0])
+                 # Copy current path and push it to the fringe
+                 new_path = current_path.copy()
+                 new_path.append(successor)
+                 fringe.update(new_path, sum(successor[2]))
+            # do not add the goal state to the visited. We want multple paths to visit it!
+            elif problem.isGoalState(successor[0]):
                 new_path = current_path.copy()
                 new_path.append(successor)
-
-                # Priority value is Greedy g(n)+ UCS h(n) = f(n)
-                fringe.push(new_path, sum(successor[2]))
-
+                fringe.update(new_path, sum(successor[2]))
     return []
 
 # Abbreviations
