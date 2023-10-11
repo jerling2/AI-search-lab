@@ -98,7 +98,7 @@ def depthFirstSearch(problem):
         fringe.push([state])
 
     while not fringe.isEmpty():
-        
+
         current_path = fringe.pop()
         current_location = current_path[-1][0]
 
@@ -107,10 +107,9 @@ def depthFirstSearch(problem):
         for successor in successors:
              # Check for goal state
              if problem.isGoalState(successor[0]):
-                from game import Directions
                 current_path.append(successor)
                 # use the directions class to return the appropriate format for directions
-                return [getattr(Directions, state[1].upper()) for state in current_path]
+                return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
              elif successor[0] not in [state[0] for state in current_path]:
@@ -125,7 +124,39 @@ def depthFirstSearch(problem):
 def breadthFirstSearch(problem):
     """Search the shallowest nodes in the search tree first."""
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    
+    fringe = util.Queue()
+
+    # Get first state
+    start = problem.getStartState()
+    startSuccessors = problem.getSuccessors(start)
+
+    for state in startSuccessors:
+        fringe.push([state])
+
+    while not fringe.isEmpty():
+
+        current_path = fringe.pop()
+        current_location = current_path[-1][0]
+
+        successors = problem.getSuccessors(current_location)
+
+        for successor in successors:
+             # Check for goal state
+             if problem.isGoalState(successor[0]):
+                current_path.append(successor)
+                # use the directions class to return the appropriate format for directions
+                return [state[1] for state in current_path]
+             
+            # Only add states if their location has not been visited in the path       
+             elif successor[0] not in [state[0] for state in current_path]:
+                 # Copy current path and push it to the fringe
+                 new_path = current_path.copy()
+                 new_path.append(successor)
+                 fringe.push(new_path)
+    
+    return []
+    
 
 def uniformCostSearch(problem):
     """Search the node of least total cost first."""
