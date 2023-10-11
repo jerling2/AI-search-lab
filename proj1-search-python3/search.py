@@ -153,8 +153,7 @@ def breadthFirstSearch(problem):
                  # Copy current path and push it to the fringe
                  updated_path = current_path.copy()
                  updated_path.append(successor)
-                 fringe.push(updated_path)
-    
+                 fringe.push(updated_path)   
     return []
     
 
@@ -203,9 +202,6 @@ def uniformCostSearch(problem):
                 new_path = current_path.copy()
                 new_path.append(successor)
                 fringe.update(new_path, successor[2])
-
-
-
     return []
 
 def nullHeuristic(state, problem=None):
@@ -222,6 +218,7 @@ def aStarSearch(problem, heuristic=nullHeuristic):
         """
         Hepler function to add the value of a greedy cost to a state.
         Note: have to do this tuple to list to tuple conversion because tuples are immutable
+        Ex: ((5, 5), "West", 1) ==> (5, 5), "West", [1, 4])
         """
         tmp = list(state)
         greedy_cost = heuristic(state[0], problem)
@@ -229,7 +226,6 @@ def aStarSearch(problem, heuristic=nullHeuristic):
         tmp[2]= [ucs_cost, greedy_cost]
         state = tuple(tmp)
         return state
-
     
     fringe = util.PriorityQueue()
 
@@ -255,17 +251,14 @@ def aStarSearch(problem, heuristic=nullHeuristic):
             return [state[1] for state in current_path]
             
         successors = problem.getSuccessors(current_location)
-
         for successor in successors:
             # Add the cost of the current path to the successor's cost
             # Note: have to do this tuple to list to tuple conversion because tuples are immutable
             tmp = list(successor)
             tmp[2] += ucs_cost
             successor = tuple(tmp)
-
             # Add the greedy cost of to the successor's state
             successor = addGreedyCost(successor)
-
 
             # Only add states if their location has not been visited in the path       
             if successor[0] not in visited:
