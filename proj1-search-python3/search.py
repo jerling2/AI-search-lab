@@ -192,19 +192,23 @@ def uniformCostSearch(problem):
             tmp = list(successor)
             tmp[2] += current_cost
             successor = tuple(tmp)
-             
-            # Only add states if their location has not been visited in the path       
-            if successor[0] not in visited:
-                 visited.add(successor[0])
-                 # Copy current path and push it to the fringe
-                 new_path = current_path.copy()
-                 new_path.append(successor)
-                 fringe.update(new_path, successor[2])
+
+            # Only add states if their location has not been visited in the path
+            successor_location = successor[0]
+            # this is the cost to take the successor path
+            successor_ucs_cost = successor[2]
+          
+            # create a new (updated) path with the successor
+            updated_path = current_path.copy()
+            updated_path.append(successor)
+
+            if successor_location not in visited:
+                 visited.add(successor_location)
+                 # Only push the new paths if the successor hasn't been visited yet
+                 fringe.update(updated_path, successor_ucs_cost)
             # do not add the goal state to the visited. We want multple paths to visit it!
-            elif problem.isGoalState(successor[0]):
-                new_path = current_path.copy()
-                new_path.append(successor)
-                fringe.update(new_path, successor[2])
+            elif problem.isGoalState(successor_location):
+                fringe.update(updated_path, successor_ucs_cost)
     return []
 
 def nullHeuristic(state, problem=None):
@@ -214,22 +218,22 @@ def nullHeuristic(state, problem=None):
     """
     return 0
 
+def addGreedyCost(state, problem, heuristic):
+    """
+    Hepler function to add the value of a greedy cost to a state.
+    Note: have to do this tuple to list to tuple conversion because tuples are immutable
+    Ex: ((5, 5), "West", 1) ==> (5, 5), "West", [1, 4])
+    """
+    tmp = list(state)
+    greedy_cost = heuristic(state[0], problem)
+    ucs_cost = tmp[2]
+    tmp[2]= [ucs_cost, greedy_cost]
+    state = tuple(tmp)
+    return state
+
 def aStarSearch(problem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
 
-    def addGreedyCost(state):
-        """
-        Hepler function to add the value of a greedy cost to a state.
-        Note: have to do this tuple to list to tuple conversion because tuples are immutable
-        Ex: ((5, 5), "West", 1) ==> (5, 5), "West", [1, 4])
-        """
-        tmp = list(state)
-        greedy_cost = heuristic(state[0], problem)
-        ucs_cost = tmp[2]
-        tmp[2]= [ucs_cost, greedy_cost]
-        state = tuple(tmp)
-        return state
-    
     fringe = util.PriorityQueue()
 
     # Get first state
@@ -238,8 +242,8 @@ def aStarSearch(problem, heuristic=nullHeuristic):
     startSuccessors = problem.getSuccessors(start)
 
     for state in startSuccessors:
-        # Add the greedy cost of the node to its action cost
-        state = addGreedyCost(state)
+        # Add the greedy cost of the node to its actual cost
+        state = addGreedyCost(state, problem, heuristic)
         fringe.update([state], sum(state[2]))
         visited.add(state[0])
 
@@ -261,20 +265,22 @@ def aStarSearch(problem, heuristic=nullHeuristic):
             tmp[2] += ucs_cost
             successor = tuple(tmp)
             # Add the greedy cost of to the successor's state
-            successor = addGreedyCost(successor)
+            successor = addGreedyCost(successor, problem, heuristic)
+            successor_location = successor[0]
+            # This is the combined ucs + greedy cost to take the successor's path
+            successor_combined_cost = sum(successor[2])
 
-            # Only add states if their location has not been visited in the path       
-            if successor[0] not in visited:
-                 visited.add(successor[0])
-                 # Copy current path and push it to the fringe
-                 new_path = current_path.copy()
-                 new_path.append(successor)
-                 fringe.update(new_path, sum(successor[2]))
+            # create a new (updated) path with the successor
+            updated_path = current_path.copy()
+            updated_path.append(successor)
+
+            if successor_location not in visited:
+                 visited.add(successor_location)
+                 # Only push the new paths if the successor hasn't been visited yet
+                 fringe.update(updated_path, successor_combined_cost)
             # do not add the goal state to the visited. We want multple paths to visit it!
-            elif problem.isGoalState(successor[0]):
-                new_path = current_path.copy()
-                new_path.append(successor)
-                fringe.update(new_path, sum(successor[2]))
+            elif problem.isGoalState(successor_location):
+                fringe.update(updated_path, successor_combined_cost)
     return []
 
 # Abbreviations
