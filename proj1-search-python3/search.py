@@ -159,9 +159,46 @@ def breadthFirstSearch(problem):
     
 
 def uniformCostSearch(problem):
+
     """Search the node of least total cost first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    fringe = util.PriorityQueue()
+
+    # Get first state
+    start = problem.getStartState()
+    startSuccessors = problem.getSuccessors(start)
+
+    for state in startSuccessors:
+        fringe.push([state], state[2])
+
+    while not fringe.isEmpty():
+
+        current_path = fringe.pop()
+        current_location = current_path[-1][0]
+        current_cost = current_path[-1][2]
+
+        successors = problem.getSuccessors(current_location)
+
+        for successor in successors:
+            # Add the cost of the current path to the successor's cost
+            # Note: have to do this tuple to list to tuple conversion because tuples are immutable
+            tmp = list(successor)
+            tmp[2] += current_cost
+            successor = tuple(tmp)
+            
+             # Check for goal state
+            if problem.isGoalState(successor[0]):
+                current_path.append(successor)
+                # use the directions class to return the appropriate format for directions
+                return [state[1] for state in current_path]
+             
+            # Only add states if their location has not been visited in the path       
+            elif successor[0] not in [state[0] for state in current_path]:
+                 # Copy current path and push it to the fringe
+                 new_path = current_path.copy()
+                 new_path.append(successor)
+                 fringe.push(new_path, successor[2])
+
+    return []
 
 def nullHeuristic(state, problem=None):
     """
