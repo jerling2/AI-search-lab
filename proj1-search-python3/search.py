@@ -102,8 +102,7 @@ def depthFirstSearch(problem):
         current_location = current_path[-1][0]
 
         successors = problem.getSuccessors(current_location)
-        # Remove states from a list of successors if their location has already been visited in the path
-        successors = [state for state in successors if state[0] not in [state[0] for state in current_path]]
+
  
         for successor in successors:
              # Check for goal state
@@ -113,7 +112,8 @@ def depthFirstSearch(problem):
                 # use the directions class to return the appropriate format for directions
                 return [getattr(Directions, state[1].upper()) for state in current_path]
              
-             else:
+            # Only add states if their location has not been visited in the path       
+             elif successor[0] not in [state[0] for state in current_path]:
                  # Copy current path and push it to the fringe
                  new_path = current_path.copy()
                  new_path.append(successor)
