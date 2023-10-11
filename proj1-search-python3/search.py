@@ -91,6 +91,7 @@ def depthFirstSearch(problem):
 
     # Get first state
     start = problem.getStartState()
+    visisted = set(start)
     startSuccessors = problem.getSuccessors(start)
 
     # add successors to fringe
@@ -100,6 +101,8 @@ def depthFirstSearch(problem):
     while not fringe.isEmpty():
         current_path = fringe.pop()
         current_location = current_path[-1][0]
+        # Have to add visited after dequeue (check autograder!)
+        visisted.add(current_location)
 
         successors = problem.getSuccessors(current_location)
 
@@ -112,7 +115,7 @@ def depthFirstSearch(problem):
                 return [state[1] for state in current_path]
              
             # Only add states if their location has not been visited in the path       
-             elif successor_location not in [state[0] for state in current_path]:
+             elif successor_location not in visisted:
                  # Copy current path and push it to the fringe
                  updated_path = current_path.copy()
                  updated_path.append(successor)
