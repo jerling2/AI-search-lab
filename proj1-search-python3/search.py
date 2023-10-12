@@ -218,19 +218,6 @@ def nullHeuristic(state, problem=None):
     """
     return 0
 
-def addGreedyCost(state, problem, heuristic):
-    """
-    Hepler function to add the value of a greedy cost to a state.
-    Note: have to do this tuple to list to tuple conversion because tuples are immutable
-    Ex: ((5, 5), "West", 1) ==> (5, 5), "West", [1, 4])
-    """
-    tmp = list(state)
-    greedy_cost = heuristic(state[0], problem)
-    ucs_cost = tmp[2]
-    tmp[2]= [ucs_cost, greedy_cost]
-    state = tuple(tmp)
-    return state
-
 def aStarSearch(problem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
 
@@ -243,15 +230,16 @@ def aStarSearch(problem, heuristic=nullHeuristic):
 
     for state in startSuccessors:
         # Add the greedy cost of the node to its actual cost
-        state = addGreedyCost(state, problem, heuristic)
-        fringe.update([state], sum(state[2]))
+        greedy_cost = heuristic(state[0], problem)
+        total_cost = greedy_cost + state[2]
+        fringe.update([state], total_cost)
         visited.add(state[0])
 
     while not fringe.isEmpty():
 
         current_path = fringe.pop()
         current_location = current_path[-1][0]
-        ucs_cost = current_path[-1][2][0]
+        ucs_cost = current_path[-1][2]
 
         # Check for goal state on dequeue/pop
         if problem.isGoalState(current_location):
@@ -264,11 +252,11 @@ def aStarSearch(problem, heuristic=nullHeuristic):
             tmp = list(successor)
             tmp[2] += ucs_cost
             successor = tuple(tmp)
-            # Add the greedy cost of to the successor's state
-            successor = addGreedyCost(successor, problem, heuristic)
+
             successor_location = successor[0]
+            greedy_cost = heuristic(successor[0], problem)
             # This is the combined ucs + greedy cost to take the successor's path
-            successor_combined_cost = sum(successor[2])
+            total_cost = successor[2] + greedy_cost
 
             # create a new (updated) path with the successor
             updated_path = current_path.copy()
@@ -277,10 +265,10 @@ def aStarSearch(problem, heuristic=nullHeuristic):
             if successor_location not in visited:
                  visited.add(successor_location)
                  # Only push the new paths if the successor hasn't been visited yet
-                 fringe.update(updated_path, successor_combined_cost)
+                 fringe.update(updated_path, total_cost)
             # do not add the goal state to the visited. We want multple paths to visit it!
             elif problem.isGoalState(successor_location):
-                fringe.update(updated_path, successor_combined_cost)
+                fringe.update(updated_path, total_cost)
     return []
 
 # Abbreviations
