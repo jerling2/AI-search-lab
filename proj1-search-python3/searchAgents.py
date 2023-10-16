@@ -382,7 +382,7 @@ def cornersHeuristic(state, problem):
 
 
     # This heuristic is "admissible" and "consistent" by the auto-grader's standards.
-    corners_heuristic = 0 # Default to trivial solution
+    # corners_heuristic = 0 # Default to trivial solution
     if corners != (True, True, True, True):
         corners_heuristic = 9999
     for i in range(4):
@@ -399,6 +399,11 @@ def cornersHeuristic(state, problem):
     #     x2, y2 = corner_positions[i]
     #     if corners[i] is NOT_VISITED:
     #         corners_heuristic += abs(x1 - x2) + abs(y1 - y2)
+
+    # 3    2
+    # A -> B -> C
+    #   1    2
+
     return corners_heuristic
 
 class AStarCornersAgent(SearchAgent):
@@ -492,8 +497,30 @@ def foodHeuristic(state, problem):
     Subsequent calls to this heuristic can access
     problem.heuristicInfo['wallCount']
     """
-    # We need to do this part!
-    return 0
+    
+    # 2/4 on Q7
+    # FoodHeuristic is equal to the manhattan distance to the closest food.
+    
+    
+    position, foodGrid = state
+    x1, y1 = position
+    foodList = foodGrid.asList()
+    foodHeuristic = 0
+    
+    # Edge Case
+    if foodList == []:
+        return foodHeuristic
+    
+    # Initialize
+    foodHeuristic = abs(x1 - foodList[0][0]) + abs(y1 - foodList[0][1])
+    
+    # Find a closer food.
+    for food in foodList:
+        x2, y2 = food
+        manhattan_distance = abs(x1 - x2) + abs(y1 - y2)
+        if foodHeuristic > manhattan_distance:
+            foodHeuristic = manhattan_distance
+    return foodHeuristic
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
