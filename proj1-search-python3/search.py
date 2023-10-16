@@ -126,9 +126,7 @@ def depthFirstSearch(problem):
 
 def breadthFirstSearch(problem):
     """
-        Brief: Search the shallowest nodes in the search tree first.
-        ----
-        Implementation Details
+        Search the shallowest nodes in the search tree first.
         ----
         Fringe: The fringe is a queue and contains search tree data.
                 Each data point in the queue is formated as follows:
@@ -184,14 +182,13 @@ def breadthFirstSearch(problem):
             successor_action = successor_data[1]
             if successor_state not in visited:
                 visited.add(successor_state)
-                new_path = path.copy()
-                new_path.append(successor_action)
-                fringe.push([new_path, successor_state]) 
+                updated_path = path.copy()
+                updated_path.append(successor_action)
+                fringe.push([updated_path, successor_state]) 
     return []
 
 def uniformCostSearch(problem):
     """Search the node of least total cost first."""
-
     fringe = util.PriorityQueue()
 
     # Get first state
@@ -204,7 +201,6 @@ def uniformCostSearch(problem):
         visited.add(state[0])
 
     while not fringe.isEmpty():
-
         current_path = fringe.pop()
         current_location = current_path[-1][0]
         current_cost = current_path[-1][2]
@@ -248,56 +244,77 @@ def nullHeuristic(state, problem=None):
     return 0
 
 def aStarSearch(problem, heuristic=nullHeuristic):
-    """Search the node that has the lowest combined cost and heuristic first."""
+    """
+        Search the node that has the lowest combined cost and heuristic first.
+        ----
+        Fringe (Priority Queue): contains the following data:
+            1. Path (sequnce of actions and their cumulative/ucs cost)
+            2. State (defined by the search agent).        
+        Visited (set): Contains states (except the goal states) that have been
+            expanded / visited. This prevents the search algorithm from getting
+            caught in a non-terminating loop.
+        State (tuple): Defined by the search agent and encodes data needed to
+            achieve the goal.
+        Path (list): A sequence of actions and their cumulative/ucs costs used to 
+            guide Pacman and the search algorithm to the goal-states.
+        Sucesssor (tuple): The nodes reachable by the current state. The successor
+            is formated as <tuple>: (state, action, step_cost).
+    """
+    # Grab Initial States
+    start_state = problem.getStartState()
+    start_successors = problem.getSuccessors(start_state)
 
+    # Our Data Structures
     fringe = util.PriorityQueue()
+    visited = set(start_state)
 
-    # Get first state
-    start = problem.getStartState()
-    visited = set(start)
-    startSuccessors = problem.getSuccessors(start)
-
-    for state in startSuccessors:
-        # Add the greedy cost of the node to its actual cost
-        greedy_cost = heuristic(state[0], problem)
-        total_cost = greedy_cost + state[2]
-        fringe.update([state], total_cost)
-        visited.add(state[0])
+    # Load Initial States into Data Structures
+    for data in start_successors:
+        state = data[0]
+        action = data[1]
+        step_cost = data[2]
+        path = [[action, step_cost]] # Initializes the path
+        greedy_cost = heuristic(state, problem)
+        total_cost = greedy_cost + step_cost
+        fringe.update([path, state], total_cost)
+        visited.add(state)
 
     while not fringe.isEmpty():
+        data = fringe.pop()
+        path = data[0]
+        state = data[1]
+        ucs = path[-1][1]
 
-        current_path = fringe.pop()
-        current_location = current_path[-1][0]
-        ucs_cost = current_path[-1][2]
+        # isGoalState can return True, False, or a new (updated) state.
+        result = problem.isGoalState(state)
+        if result == True:
+            # Wooohooo! Solution was found!
+            return [action[0] for action in path]
+        elif result != False:
+            # This is helpful when there's multiple goals!
+            state = result
 
-        # Check for goal state on dequeue/pop
-        if problem.isGoalState(current_location):
-            return [state[1] for state in current_path]
-            
-        successors = problem.getSuccessors(current_location)
-        for successor in successors:
-            # Add the cost of the current path to the successor's cost
-            # Note: have to do this tuple to list to tuple conversion because tuples are immutable
-            tmp = list(successor)
-            tmp[2] += ucs_cost
-            successor = tuple(tmp)
-
-            successor_location = successor[0]
-            greedy_cost = heuristic(successor[0], problem)
-            # This is the combined ucs + greedy cost to take the successor's path
-            total_cost = successor[2] + greedy_cost
-
-            # create a new (updated) path with the successor
-            updated_path = current_path.copy()
-            updated_path.append(successor)
-
-            if successor_location not in visited:
-                 visited.add(successor_location)
-                 # Only push the new paths if the successor hasn't been visited yet
-                 fringe.update(updated_path, total_cost)
-            # do not add the goal state to the visited. We want multple paths to visit it!
-            elif problem.isGoalState(successor_location):
-                fringe.update(updated_path, total_cost)
+        successors = problem.getSuccessors(state)
+        for successor_data in successors:
+            # Extract successor data
+            successor_state = successor_data[0]
+            successor_action = successor_data[1]
+            successor_step_cost = successor_data[2]
+            # Calculations
+            successor_ucs = successor_step_cost + ucs
+            greedy_cost = heuristic(successor_state, problem)
+            total_cost = greedy_cost + successor_ucs
+            # Update/Extend Path
+            updated_path = path.copy()
+            updated_path.append([successor_action, successor_ucs])
+            # Update Fringe and Visited Set
+            if successor_state not in visited:
+                visited.add(successor_state)
+                fringe.update([updated_path, successor_state], total_cost) 
+            elif problem.isGoalState(successor_state) == True:
+                # Do not add the goal state to the visited. We want multple paths to visit it!
+                # IMPORTANT: the isGoalState() can return values other than True and False!
+                fringe.update([updated_path, successor_state], total_cost)
     return []
 
 # Abbreviations
