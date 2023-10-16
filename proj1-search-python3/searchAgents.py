@@ -266,6 +266,10 @@ def euclideanHeuristic(position, problem, info={}):
 # This portion is incomplete.  Time to write code!  #
 #####################################################
 
+# class CornersState():
+#     def __init__(self) -> None:
+#         pass
+
 class CornersProblem(search.SearchProblem):
     """
     This search problem finds paths through all four corners of a layout.
@@ -306,19 +310,20 @@ class CornersProblem(search.SearchProblem):
 
         The goal state is when all corners have been visited.
         """
-        position = state[0]
-        visited_corners = list(state[1])
-        
-        for i in range(4):
-            if position == self.corners[i]:
-                visited_corners[i] = True
+        # position = state[0]
+        # visited_corners = list(state[1])
+        visited_corners = state[1]
+        # for i in range(4):
+        #     if position == self.corners[i]:
+        #         visited_corners[i] = True
 
-        if visited_corners == [True, True, True, True]:
+        if visited_corners == (True, True, True, True):
             return True
         
         # Return a new state with updated "visited corners" tuple.
-        new_state = (position, tuple(visited_corners))
-        return new_state      
+        # new_state = (position, tuple(visited_corners))
+        # return new_state      
+        return False
   
     def getSuccessors(self, state):
         """
@@ -336,12 +341,18 @@ class CornersProblem(search.SearchProblem):
         successors = []
         for action in [Directions.NORTH, Directions.SOUTH, Directions.EAST, Directions.WEST]:
             x, y = state[0]
-            goal_test = state[1]
             dx, dy = Actions.directionToVector(action)
             nextx, nexty = int(x + dx), int(y + dy)
+            
+            # Update goal test
+            goal_test = list(state[1])
+            for i in range(4):
+                if (nextx, nexty) == self.corners[i]:
+                    goal_test[i] = True
+
             hitsWall = self.walls[nextx][nexty]
             if not hitsWall:
-                successor = ((nextx, nexty), goal_test)
+                successor = ((nextx, nexty), tuple(goal_test))
                 stepCost = 1
                 successors.append( (successor, action, stepCost) )
 
@@ -380,30 +391,14 @@ def cornersHeuristic(state, problem):
     corner_positions = problem.corners
     NOT_VISITED = False
 
-
-    # This heuristic is "admissible" and "consistent" by the auto-grader's standards.
-    # corners_heuristic = 0 # Default to trivial solution
-    if corners != (True, True, True, True):
-        corners_heuristic = 9999
+    # Use the manhattan distance of the furthest unexplored corner.
+    corners_heuristic = 0 # Default to trivial solution
     for i in range(4):
         x2, y2 = corner_positions[i]
         if corners[i] is NOT_VISITED:
             manhattan_distance = abs(x1 - x2) + abs(y1 - y2)
-            if corners_heuristic > manhattan_distance:
+            if corners_heuristic < manhattan_distance:
                 corners_heuristic = manhattan_distance
-    
-    # This heuristic is much better than the heuristic above. However, the autograder considers
-    # this heuristic to be inadmissible. 
-    # corners_heuristic = 0 # Default to trivial solution
-    # for i in range(4):
-    #     x2, y2 = corner_positions[i]
-    #     if corners[i] is NOT_VISITED:
-    #         corners_heuristic += abs(x1 - x2) + abs(y1 - y2)
-
-    # 3    2
-    # A -> B -> C
-    #   1    2
-
     return corners_heuristic
 
 class AStarCornersAgent(SearchAgent):
@@ -500,8 +495,6 @@ def foodHeuristic(state, problem):
     
     # 2/4 on Q7
     # FoodHeuristic is equal to the manhattan distance to the closest food.
-    
-    
     position, foodGrid = state
     x1, y1 = position
     foodList = foodGrid.asList()
@@ -513,10 +506,11 @@ def foodHeuristic(state, problem):
     
     # Initialize
     foodHeuristic = abs(x1 - foodList[0][0]) + abs(y1 - foodList[0][1])
-    
+
     # Find a closer food.
     for food in foodList:
         x2, y2 = food
+
         manhattan_distance = abs(x1 - x2) + abs(y1 - y2)
         if foodHeuristic > manhattan_distance:
             foodHeuristic = manhattan_distance
