@@ -162,19 +162,9 @@ def breadthFirstSearch(problem):
         path = data[0]
         state = data[1]
         
-        # This section might seem convoluted, and it is! This BFS is supposed
-        # to be abstract in order to allow other search agents to redefine it.
-        # However, since the state is an immutable tuple that cannot be changed
-        # by a pass by reference, I have given the isGoalState() the possibility
-        # of returning a new state to update the current state.
-        # TLDR: isGoalState() can return True, False, or a new (updated) state.
-        result = problem.isGoalState(state)
-        if result == True:
+        if problem.isGoalState(state):
             # Wooohooo! Solution was found!
             return [direction for direction in path]
-        elif result != False:
-            # This is helpful when there's multiple goals!
-            state = result
         
         successors = problem.getSuccessors(state)
         for successor_data in successors:
@@ -285,14 +275,9 @@ def aStarSearch(problem, heuristic=nullHeuristic):
         state = data[1]
         ucs = path[-1][1]
 
-        # isGoalState can return True, False, or a new (updated) state.
-        result = problem.isGoalState(state)
-        if result == True:
+        if problem.isGoalState(state):
             # Wooohooo! Solution was found!
             return [action[0] for action in path]
-        elif result != False:
-            # This is helpful when there's multiple goals!
-            state = result
 
         successors = problem.getSuccessors(state)
         for successor_data in successors:
@@ -311,9 +296,8 @@ def aStarSearch(problem, heuristic=nullHeuristic):
             if successor_state not in visited:
                 visited.add(successor_state)
                 fringe.update([updated_path, successor_state], total_cost) 
-            elif problem.isGoalState(successor_state) == True:
+            elif problem.isGoalState(successor_state):
                 # Do not add the goal state to the visited. We want multple paths to visit it!
-                # IMPORTANT: the isGoalState() can return values other than True and False!
                 fringe.update([updated_path, successor_state], total_cost)
     return []
 
