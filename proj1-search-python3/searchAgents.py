@@ -505,6 +505,7 @@ def foodHeuristic(state, problem):
         
         manhattan_distance = abs(x1 - x2) + abs(y1 - y2)
         punishment = wallPunishment(x1, y1, x2, y2, problem)
+            
         total_cost = manhattan_distance + punishment
 
         if food_heuristic < total_cost:
@@ -512,8 +513,10 @@ def foodHeuristic(state, problem):
     return food_heuristic
 
 
-
 def wallPunishment(x1, y1, x2, y2, problem) -> int:
+    """
+    This penalizes the cost if the manhattan distance runs into the wall
+    """
 
     # Determine the direction along the x-axis
     x_direction = 1 if x2 > x1 else -1
