@@ -464,33 +464,6 @@ class AStarFoodSearchAgent(SearchAgent):
         self.searchFunction = lambda prob: search.aStarSearch(prob, foodHeuristic)
         self.searchType = FoodSearchProblem
 
-def wallPunishment(x1, y1, x2, y2, problem) -> int:
-
-    # Determine the direction along the x-axis
-    x_direction = 1 if x2 > x1 else -1
-    # Determine the direction along the y-axis
-    y_direction = 1 if y2 > y1 else -1
-
-    wall_in_x, wall_in_y = False, False
-
-    # Move along the x-axis
-    for x in range((x1 + x_direction), (x2 + x_direction), x_direction):
-        if problem.walls[x][y1]:
-            wall_in_x = True
-        if problem.walls[x][y2]:
-            wall_in_y = True
-
-    # Move along the y-axis
-    for y in range((y1 + y_direction), (y2+ y_direction), y_direction):
-        if problem.walls[x2][y]:
-            wall_in_x = True
-        if problem.walls[x1][y]:
-            wall_in_y = True
-
-    return 9999 if wall_in_y and wall_in_x else 0
-
-
-
 def foodHeuristic(state, problem):
     """
     Your heuristic for the FoodSearchProblem goes here.
@@ -519,32 +492,52 @@ def foodHeuristic(state, problem):
     Subsequent calls to this heuristic can access
     problem.heuristicInfo['wallCount']
     """
-    
-    # 3/4 on Q7
-    # FoodHeuristic is equal to the manhattan distance to the closest food.
-    
-    
-    position, foodGrid = state
+
+    position, food_grid = state
     x1, y1 = position
-    foodList = foodGrid.asList()
-    foodHeuristic = 0
-    
-    # Edge Case
-    if foodList == []:
-        return foodHeuristic
-    
-    # Initialize
-    foodHeuristic = abs(x1 - foodList[0][0]) + abs(y1 - foodList[0][1])
-    
-    # Find a closer food.
-    for food in foodList:
+
+    food_list = food_grid.asList()
+
+    # Use the manhattan distance of the furthest un-eaten food.
+    food_heuristic = 0 # Default to trivial solution
+    for food in food_list:
         x2, y2 = food
+        
         manhattan_distance = abs(x1 - x2) + abs(y1 - y2)
         punishment = wallPunishment(x1, y1, x2, y2, problem)
         total_cost = manhattan_distance + punishment
-        if foodHeuristic > total_cost:
-            foodHeuristic = total_cost
-    return foodHeuristic
+
+        if food_heuristic < total_cost:
+            food_heuristic = total_cost
+    return food_heuristic
+
+
+
+def wallPunishment(x1, y1, x2, y2, problem) -> int:
+
+    # Determine the direction along the x-axis
+    x_direction = 1 if x2 > x1 else -1
+    # Determine the direction along the y-axis
+    y_direction = 1 if y2 > y1 else -1
+
+    wall_in_x, wall_in_y = False, False
+
+    # Move along the x-axis
+    for x in range((x1 + x_direction), (x2 + x_direction), x_direction):
+        if problem.walls[x][y1]:
+            wall_in_x = True
+        if problem.walls[x][y2]:
+            wall_in_y = True
+
+    # Move along the y-axis
+    for y in range((y1 + y_direction), (y2+ y_direction), y_direction):
+        if problem.walls[x2][y]:
+            wall_in_x = True
+        if problem.walls[x1][y]:
+            wall_in_y = True
+
+    return 2 if wall_in_y and wall_in_x else 0
+
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
